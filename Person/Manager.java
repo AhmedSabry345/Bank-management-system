@@ -1,6 +1,8 @@
 package Person;
 
-public class Manager {
+public class Manager  extends Employee {
 
+
+private
 
 }
