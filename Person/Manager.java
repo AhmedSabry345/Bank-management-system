@@ -50,7 +50,7 @@ public class Manager extends Employee {
     public boolean addDeduction(String employeeId, double amount) {
         Employee e = findEmployee(employeeId);
         if (e == null || amount <= 0) return false;
-        if (!isNetValid(e.baseSalary, e.bonus, amount)) return false;
+        if (!isNetValid(e.baseSalary, e.bonus, e.deductions + amount)) return false;
 
         e.deductions += amount;
         return true;

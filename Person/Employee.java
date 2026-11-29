@@ -38,7 +38,21 @@ public class Employee {
         this.hire_date = hire_date;
     }
 
+    public double get_netsalary(){
+        return this.base_salary + this.bonus - this.deductions;
+    }
 
+    public void view_salary_details(){
+        // base salary , deductions , bonus 
 
+        System.out.println("\t\t\tsalary details");
+        for (int i = 0; i < 100; i++){
+            System.out.println("=")
+        }
+        
+        System.out.println("base salary => " + this.base_salary);
+        System.out.println("this month bonus => " + this.bonus);
+        System.out.println("this month deductions  => " + this.deductions);
+    }
 
 }
