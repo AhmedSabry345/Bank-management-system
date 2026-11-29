@@ -1,4 +1,4 @@
-package person;
+package Person;
 
 public class Admin extends Employee {
 
