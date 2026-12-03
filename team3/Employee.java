@@ -1,4 +1,4 @@
-package Person;
+package team3;
 
 import java.time.LocalDate;
 public class Employee {
@@ -39,7 +39,7 @@ public class Employee {
     }
 
     public double get_netsalary(){
-        return this.base_salary + this.bonus - this.deductions;
+        return this.baseSalary + this.bonus - this.deductions;
     }
 
     public void view_salary_details(){
@@ -47,10 +47,10 @@ public class Employee {
 
         System.out.println("\t\t\tsalary details");
         for (int i = 0; i < 100; i++){
-            System.out.println("=")
+            System.out.println("=");
         }
         
-        System.out.println("base salary => " + this.base_salary);
+        System.out.println("base salary => " + this.baseSalary);
         System.out.println("this month bonus => " + this.bonus);
         System.out.println("this month deductions  => " + this.deductions);
     }

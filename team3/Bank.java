@@ -1,3 +1,5 @@
+package team3;
+
 public class Bank {
     public String bankName;
     public Customer[] customers;
@@ -7,25 +9,25 @@ public class Bank {
 
     public Bank(String bankName) {
         this.bankName = bankName;
-        this.customers = new Customer[100];
-        this.employees = new Employee[50];
+        this.customers = new team3.Customer[100];
+        this.employees = new team3.Employee[50];
         this.customerCount = 0;
         this.employeeCount = 0;
     }
 
 
-    public void registerCustomer(Customer newCustomer, String username) {
+    public void registerCustomer(team3.Customer newCustomer, String username) {
         if (customerCount >= customers.length) {
             System.out.println("Error: Bank customer capacity is full!");
             return;
         }
 
         for (int i = 0; i < customerCount; i++) {
-            if (customers[i].id.equals(newCustomer.id)) {
+            if (customers[i].getPersonId().equals(newCustomer.getPersonId())) {
                 System.out.println("Error: Customer already exists!");
                 return;
             }
-            if (customers[i].username.equals(username)) {
+            if (customers[i].getUsername().equals(username)) {
                 System.out.println("Error: Username is already taken!");
                 return;
             }
@@ -38,14 +40,14 @@ public class Bank {
     }
 
     public void createDummyData() {
-        employees[0] = new Employee("E1", "Tarek", "Manager");
-        employees[1] = new Employee("E2", "Sara", "Teller");
-        employees[2] = new Employee("E3", "Omar", "Support");
+        employees[0] = new team3.Employee("E1", "Tarek", "Manager");
+        employees[1] = new team3.Employee("E2", "Sara", "Teller");
+        employees[2] = new team3.Employee("E3", "Omar", "Support");
         employeeCount = 3;
 
-        Customer c1 = new Customer("C1", "Ahmed");
-        Customer c2 = new Customer("C2", "Mona");
-        Customer c3 = new Customer("C3", "Youssef");
+        team3.Customer c1 = new team3.Customer("C1", "Ahmed");
+        team3.Customer c2 = new team3.Customer("C2", "Mona");
+        team3.Customer c3 = new team3.Customer("C3", "Youssef");
 
         registerCustomer(c1, "ahmed123");
         registerCustomer(c2, "mona_s");
@@ -53,11 +55,11 @@ public class Bank {
     }
 
 
-    public Customer findCustomerById(String customerId) {
+    public team3.Customer findCustomerById(String customerId) {
         if (customerId == null) return null;
 
         for (int i = 0; i < customerCount; i++) {
-            if (customers[i].id.equals(customerId)) {
+            if (customers[i].getPersonId().equals(customerId)) {
                 return customers[i];
             }
         }

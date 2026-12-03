@@ -1,11 +1,11 @@
-package Person;
+package team3;
 
-public class Manager extends Employee {
+public class Manager extends team3.Employee {
 
     private static final int MAX_EMPLOYEES = 50;
 
     private final double approvalLimit;
-    private final Employee[] employees = new Employee[MAX_EMPLOYEES];
+    private final team3.Employee[] employees = new team3.Employee[MAX_EMPLOYEES];
     private int employeeCount = 0;
 
     // NOTE: adjust the super(...) call to match YOUR Employee constructor
@@ -28,7 +28,7 @@ public class Manager extends Employee {
 
     // Replaces the base salary of an employee with a new value.
     public boolean updateSalary(String employeeId, double newSalary) {
-        Employee e = findEmployee(employeeId);
+        team3.Employee e = findEmployee(employeeId);
         if (e == null || newSalary <= 0) return false;
         if (!isNetValid(newSalary, e.bonus, e.deductions)) return false;
 
@@ -38,7 +38,7 @@ public class Manager extends Employee {
 
     // Sets the bonus of the current month (replaces the old value).
     public boolean addBonus(String employeeId, double amount) {
-        Employee e = findEmployee(employeeId);
+        team3.Employee e = findEmployee(employeeId);
         if (e == null || amount <= 0) return false;
 
         e.bonus += amount;
