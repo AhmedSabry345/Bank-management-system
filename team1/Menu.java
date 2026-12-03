@@ -181,18 +181,35 @@ public class Menu {
         }
     }
 
+    // ---------------------------------------------------------------
+    // Employee menu: net salary + salary details (methods of Employee)
+    // ---------------------------------------------------------------
     public void showEmployeeMenu() {
+        if (!(currentUser instanceof Employee)) {
+            System.out.println("Access denied: this menu is for employees only.");
+            handleLogOut();
+            return;
+        }
+        Employee employee = (Employee) currentUser;
+
         while (currentUser != null) {
             System.out.println("\n--- Employee Menu ---");
             System.out.println("1. View Profile");
+            System.out.println("2. Net Salary");
+            System.out.println("3. Salary Details");
             System.out.println("0. Log Out");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1":
-                    System.out.println("Full Name: " + currentUser.getFullName());
-                    System.out.println("Username: " + currentUser.getUsername());
+                    employee.viewProfile();                                          // Employee.viewProfile()
+                    break;
+                case "2":
+                    System.out.println("Net salary: " + employee.getNetSalary());   // Employee.getNetSalary()
+                    break;
+                case "3":
+                    employee.viewSalaryDetails();                                    // Employee.viewSalaryDetails()
                     break;
                 case "0":
                     handleLogOut();
@@ -204,10 +221,23 @@ public class Menu {
         }
     }
 
+    // ---------------------------------------------------------------
+    // Manager menu: bonus / deductions / update salary (methods of Manager)
+    // ---------------------------------------------------------------
     public void showManagerMenu() {
+        if (!(currentUser instanceof Manager)) {
+            System.out.println("Access denied: this menu is for managers only.");
+            handleLogOut();
+            return;
+        }
+        Manager manager = (Manager) currentUser;
+
         while (currentUser != null) {
             System.out.println("\n--- Manager Menu ---");
             System.out.println("1. View Profile");
+            System.out.println("2. Add Bonus");
+            System.out.println("3. Add Deductions");
+            System.out.println("4. Update Salary");
             System.out.println("0. Log Out");
             System.out.print("Choose an option: ");
 
@@ -217,6 +247,15 @@ public class Menu {
                     System.out.println("Full Name: " + currentUser.getFullName());
                     System.out.println("Username: " + currentUser.getUsername());
                     break;
+                case "2":
+                    handleAddBonus(manager);
+                    break;
+                case "3":
+                    handleAddDeduction(manager);
+                    break;
+                case "4":
+                    handleUpdateSalary(manager);
+                    break;
                 case "0":
                     handleLogOut();
                     break;
@@ -224,6 +263,50 @@ public class Menu {
                     System.out.println("Invalid choice. Please try again.");
                     break;
             }
+        }
+    }
+
+    private void handleAddBonus(Manager manager) {
+        String id = readNonEmpty("Employee id: ");
+        double amount = readDouble("Bonus amount: ");
+
+        if (manager.addBonus(id, amount)) {                       // Manager.addBonus(String, double)
+            System.out.println("Bonus added successfully.");
+            showSalaryOf(manager, id);
+        } else {
+            System.out.println("Failed: employee not found in your list, or invalid amount.");
+        }
+    }
+
+    private void handleAddDeduction(Person.Manager manager) {
+        String id = readNonEmpty("Employee id: ");
+        double amount = readDouble("Deduction amount: ");
+
+        if (manager.addDeduction(id, amount)) {                   // Manager.addDeduction(String, double)
+            System.out.println("Deduction added successfully.");
+            showSalaryOf(manager, id);
+        } else {
+            System.out.println("Failed: employee not found in your list, invalid amount, or deduction exceeds the salary.");
+        }
+    }
+
+    private void handleUpdateSalary(Manager manager) {
+        String id = readNonEmpty("Employee id: ");
+        double newSalary = readDouble("New base salary: ");
+
+        if (manager.updateSalary(id, newSalary)) {                // Manager.updateSalary(String, double)
+            System.out.println("Salary updated successfully.");
+            showSalaryOf(manager, id);
+        } else {
+            System.out.println("Failed: employee not found in your list, invalid salary, or net salary would be negative.");
+        }
+    }
+
+    // Confirms the change by showing the employee's salary after the operation.
+    private void showSalaryOf(Manager manager, String employeeId) {
+        Employee e = manager.findEmployee(employeeId);            // Manager.findEmployee(String)
+        if (e != null) {
+            e.viewSalaryDetails();                                // Employee.viewSalaryDetails()
         }
     }
 
@@ -267,25 +350,16 @@ public class Menu {
         }
     }
 
+    // CHANGED: the old shortcut  if ("Employee".equals(selectedRole)) { showEmployeeMenu(); return; }
+    // sent EVERY user (even a Manager) to the employee menu, so the manager menu was unreachable.
+    // Manager and Admin extend Employee, so the most specific class is checked first.
     private void routeToRoleMenu(Person user) {
-        if ("Employee".equals(selectedRole)) {
+        if (user instanceof Person.Manager) {
+            showManagerMenu();
+        } else if (user instanceof Person.Employee) {
             showEmployeeMenu();
-            return;
-        }
-        String role = user.getClass().getSimpleName();
-        switch (role) {
-            case "Customer":
-                showCustomerMenu();
-                break;
-            case "Employee":
-                showEmployeeMenu();
-                break;
-            case "Manager":
-                showManagerMenu();
-                break;
-            default:
-                showCustomerMenu();
-                break;
+        } else {
+            showCustomerMenu();
         }
     }
 
@@ -314,6 +388,19 @@ public class Menu {
                 return input;
             }
             System.out.println("Input cannot be empty. Please enter a value.");
+        }
+    }
+
+    // Reads a number; asks again if the text is not a valid number.
+    private double readDouble(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                return Double.parseDouble(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
         }
     }
 }
