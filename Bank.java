@@ -1,3 +1,5 @@
+package team3;
+
 public class Bank {
     public String bankName;
     public Customer[] customers;
