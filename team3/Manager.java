@@ -1,18 +1,28 @@
 package team3;
 
-public class Manager extends team3.Employee {
+import java.util.Date;
+
+public class Manager extends Employee {
 
     private static final int MAX_EMPLOYEES = 50;
 
     private final double approvalLimit;
-    private final team3.Employee[] employees = new team3.Employee[MAX_EMPLOYEES];
+    private final Employee[] employees = new Employee[MAX_EMPLOYEES];
     private int employeeCount = 0;
 
-    // NOTE: adjust the super(...) call to match YOUR Employee constructor
-    // (which also forwards the Person fields).
-    public Manager(String employeeId, String position,
+    public Manager(String firstName, String lastName,
+                   String nationalId, String phone, String email,
+                   String username, String password,
+                   String position, String branchId,
+                   double baseSalary, Date hireDate,
                    double approvalLimit) {
-        super(employeeId, position);
+
+        super(firstName, lastName, nationalId, phone, email,
+                username, password, position, branchId, baseSalary, hireDate);
+
+        if (approvalLimit < 0) {
+            throw new IllegalArgumentException("Approval limit cannot be negative.");
+        }
         this.approvalLimit = approvalLimit;
     }
 
@@ -20,33 +30,38 @@ public class Manager extends team3.Employee {
         return approvalLimit;
     }
 
+    public Employee[] getTeam() {
+        Employee[] team = new Employee[employeeCount];
+        System.arraycopy(employees, 0, team, 0, employeeCount);
+        return team;
+    }
+
     // ------------------------------------------------------------------
-    // Salary operations (public: called from Menu)
-    // Each one only validates and updates, and returns true/false.
-    // Messages are printed by Menu, not here.
+    // Salary operations (with approvalLimit validation)
     // ------------------------------------------------------------------
 
-    // Replaces the base salary of an employee with a new value.
     public boolean updateSalary(String employeeId, double newSalary) {
-        team3.Employee e = findEmployee(employeeId);
+        Employee e = findEmployee(employeeId);
         if (e == null || newSalary <= 0) return false;
+
+        // التحقق من مقدار الزيادة فقط مقابل الـ approvalLimit
+        double raiseAmount = newSalary - e.baseSalary;
+        if (raiseAmount > approvalLimit) return false;
+
         if (!isNetValid(newSalary, e.bonus, e.deductions)) return false;
 
         e.baseSalary = newSalary;
         return true;
     }
 
-    // Sets the bonus of the current month (replaces the old value).
     public boolean addBonus(String employeeId, double amount) {
-        team3.Employee e = findEmployee(employeeId);
-        if (e == null || amount <= 0) return false;
+        Employee e = findEmployee(employeeId);
+        if (e == null || amount <= 0 || amount > approvalLimit) return false;
 
         e.bonus += amount;
         return true;
     }
 
-    // Sets the deductions of the current month (replaces the old value).
-    // Rejected if the net salary would become negative.
     public boolean addDeduction(String employeeId, double amount) {
         Employee e = findEmployee(employeeId);
         if (e == null || amount <= 0) return false;
@@ -56,12 +71,10 @@ public class Manager extends team3.Employee {
         return true;
     }
 
-    // Public so Menu can show the employee salary details after an update.
-    // Returns null if the employee is not in this manager's list.
-    //ممكن  نعمل binary search
     public Employee findEmployee(String employeeId) {
+        if (employeeId == null) return null;
         for (int i = 0; i < employeeCount; i++) {
-            if (employees[i].getEmployee_Id().equals(employeeId)) {
+            if (employees[i].getEmployeeId().equals(employeeId)) {
                 return employees[i];
             }
         }
@@ -69,21 +82,18 @@ public class Manager extends team3.Employee {
     }
 
     // ------------------------------------------------------------------
-    // Package-private (no "public"): only Admin, which is in the same
-    // package, can add or remove employees from this manager's list.
+    // Package-private methods for Admin
     // ------------------------------------------------------------------
 
     boolean registerEmployee(Employee employee) {
-        if (employee == null)
-        {
+        if (employee == null) {
             return false;
         }
         if (employeeCount == MAX_EMPLOYEES) {
             return false;
-
         }
-        if (findEmployee(employee.getEmployee_Id()) != null) {
-            return false; // no duplicate id
+        if (findEmployee(employee.getEmployeeId()) != null) {
+            return false;
         }
 
         employees[employeeCount++] = employee;
@@ -91,12 +101,13 @@ public class Manager extends team3.Employee {
     }
 
     boolean removeEmployeeById(String employeeId) {
+        if (employeeId == null) return false;
         for (int i = 0; i < employeeCount; i++) {
-            if (employees[i].getEmployee_Id().equals(employeeId)) {
+            if (employees[i].getEmployeeId().equals(employeeId)) {
                 for (int j = i; j < employeeCount - 1; j++) {
-                    employees[j] = employees[j + 1];     // كل واحد ياخد مكان اللي بعده
+                    employees[j] = employees[j + 1];
                 }
-                employees[employeeCount - 1] = null;     // نمسح الخانة الأخيرة المكررة
+                employees[employeeCount - 1] = null;
                 employeeCount--;
                 return true;
             }
@@ -104,11 +115,7 @@ public class Manager extends team3.Employee {
         return false;
     }
 
-    // ------------------------------------------------------------------
-
-    // Rule: the net salary must never be negative.
-    private boolean isNetValid(double base, double bonus, double deductions)
-    {
+    private boolean isNetValid(double base, double bonus, double deductions) {
         return base + bonus - deductions >= 0;
     }
 }

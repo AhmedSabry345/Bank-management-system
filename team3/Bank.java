@@ -1,66 +1,105 @@
 package team3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Bank {
-    public String bankName;
-    public Customer[] customers;
-    public Employee[] employees;
-    public int customerCount;
-    public int employeeCount;
+    private String bankName;
+    private final List<Customer> customers;
+    private final List<Employee> employees;
+    private final List<Account> accounts;
 
     public Bank(String bankName) {
-        this.bankName = bankName;
-        this.customers = new team3.Customer[100];
-        this.employees = new team3.Employee[50];
-        this.customerCount = 0;
-        this.employeeCount = 0;
+        if (bankName == null || bankName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Bank name cannot be empty.");
+        }
+        this.bankName = bankName.trim();
+        this.customers = new ArrayList<>();
+        this.employees = new ArrayList<>();
+        this.accounts = new ArrayList<>();
     }
 
+    public String getBankName() {
+        return bankName;
+    }
 
-    public void registerCustomer(team3.Customer newCustomer, String username) {
-        if (customerCount >= customers.length) {
-            System.out.println("Error: Bank customer capacity is full!");
+    public List<Customer> getCustomers() {
+        return new ArrayList<>(customers);
+    }
+
+    public List<Employee> getEmployees() {
+        return new ArrayList<>(employees);
+    }
+
+    public boolean isUsernameTaken(String username) {
+        if (username == null) return false;
+        String clean = username.trim();
+        for (Customer c : customers) {
+            if (c.getUsername().equalsIgnoreCase(clean)) {
+                return true;
+            }
+        }
+        for (Employee e : employees) {
+            if (e.getUsername().equalsIgnoreCase(clean)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean registerCustomer(Customer newCustomer, String username) {
+        if (newCustomer == null || username == null || username.trim().isEmpty()) {
+            System.out.println("Error: Invalid customer data or username!");
+            return false;
+        }
+        String cleanUsername = username.trim();
+        for (Customer c : customers) {
+            if (c.getPersonId().equals(newCustomer.getPersonId())) {
+                System.out.println("Error: Customer already exists!");
+                return false;
+            }
+        }
+        if (isUsernameTaken(cleanUsername)) {
+            System.out.println("Error: Username is already taken!");
+            return false;
+        }
+        newCustomer.setUsername(cleanUsername);
+        customers.add(newCustomer);
+        newCustomer.signUp();
+        System.out.println("Customer registered successfully!");
+        return true;
+    }
+
+    public void registerEmployee(Employee newEmployee) {
+        if (newEmployee == null) {
+            System.out.println("Error: Invalid employee data!");
             return;
         }
-
-        for (int i = 0; i < customerCount; i++) {
-            if (customers[i].getPersonId().equals(newCustomer.getPersonId())) {
-                System.out.println("Error: Customer already exists!");
-                return;
-            }
-            if (customers[i].getUsername().equals(username)) {
-                System.out.println("Error: Username is already taken!");
+        for (Employee e : employees) {
+            if (e.getEmployeeId().equals(newEmployee.getEmployeeId())) {
+                System.out.println("Error: Employee ID already exists!");
                 return;
             }
         }
-
-        newCustomer.username = username;
-        customers[customerCount] = newCustomer;
-        customerCount++;
-        System.out.println("Customer registered successfully!");
+        if (isUsernameTaken(newEmployee.getUsername())) {
+            System.out.println("Error: Username is already taken!");
+            return;
+        }
+        employees.add(newEmployee);
+        Person.registerStaff(newEmployee);
     }
 
-    public void createDummyData() {
-        employees[0] = new team3.Employee("E1", "Tarek", "Manager");
-        employees[1] = new team3.Employee("E2", "Sara", "Teller");
-        employees[2] = new team3.Employee("E3", "Omar", "Support");
-        employeeCount = 3;
-
-        team3.Customer c1 = new team3.Customer("C1", "Ahmed");
-        team3.Customer c2 = new team3.Customer("C2", "Mona");
-        team3.Customer c3 = new team3.Customer("C3", "Youssef");
-
-        registerCustomer(c1, "ahmed123");
-        registerCustomer(c2, "mona_s");
-        registerCustomer(c3, "youssef99");
+    public void registerAccount(Account account) {
+        if (account != null) {
+            accounts.add(account);
+        }
     }
 
-
-    public team3.Customer findCustomerById(String customerId) {
+    public Customer findCustomerById(String customerId) {
         if (customerId == null) return null;
-
-        for (int i = 0; i < customerCount; i++) {
-            if (customers[i].getPersonId().equals(customerId)) {
-                return customers[i];
+        for (Customer c : customers) {
+            if (c.getPersonId().equals(customerId.trim())) {
+                return c;
             }
         }
         System.out.println("Customer with ID [" + customerId + "] not found.");
@@ -69,11 +108,8 @@ public class Bank {
 
     public Account findAccount(String accountNumber) {
         if (accountNumber == null) return null;
-
-        for (int i = 0; i < customerCount; i++) {
-
-            Account acc = customers[i].findAccount(accountNumber);
-            if (acc != null) {
+        for (Account acc : accounts) {
+            if (acc.getAccountNumber().equals(accountNumber.trim())) {
                 return acc;
             }
         }
@@ -86,12 +122,13 @@ public class Bank {
             System.out.println("Authentication failed: Invalid input.");
             return null;
         }
+        String cleanUser = username.trim();
+        String cleanPass = password.trim();
 
-        for (int i = 0; i < customerCount; i++) {
-            if (customers[i].username != null && customers[i].username.equals(username)) {
-                if (customers[i].password != null && customers[i].password.equals(password)) {
-                    System.out.println("Login successful! Welcome Customer: " + customers[i].name);
-                    return customers[i];
+        for (Customer c : customers) {
+            if (c.getUsername().equals(cleanUser)) {
+                if (c.getPassword().equals(cleanPass)) {
+                    return c;
                 } else {
                     System.out.println("Authentication failed: Incorrect password.");
                     return null;
@@ -99,11 +136,10 @@ public class Bank {
             }
         }
 
-        for (int i = 0; i < employeeCount; i++) {
-            if (employees[i].username != null && employees[i].username.equals(username)) {
-                if (employees[i].password != null && employees[i].password.equals(password)) {
-                    System.out.println("Login successful! Welcome Employee: " + employees[i].name);
-                    return employees[i];
+        for (Employee e : employees) {
+            if (e.getUsername().equals(cleanUser)) {
+                if (e.getPassword().equals(cleanPass)) {
+                    return e;
                 } else {
                     System.out.println("Authentication failed: Incorrect password.");
                     return null;
@@ -115,27 +151,15 @@ public class Bank {
         return null;
     }
 
-    public static void main(String[] args) {
-        Bank myBank = new Bank("NBE - National Bank");
-        myBank.createDummyData();
-
-        System.out.println("\n--- 1. Testing Duplicate Registration ---");
-        Customer duplicateId = new Customer("C1", "Ali");
-        myBank.registerCustomer(duplicateId, "ali_new");
-
-        Customer duplicateUser = new Customer("C4", "Heba");
-        myBank.registerCustomer(duplicateUser, "ahmed123");
-
-        System.out.println("\n--- 2. Testing Find Customer ---");
-        Customer found = myBank.findCustomerById("C2");
-        if (found != null) {
-            System.out.println("Found Customer: " + found.name);
+    public boolean removeEmployee(String employeeId) {
+        if (employeeId == null) return false;
+        String cleanId = employeeId.trim();
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees.get(i).getEmployeeId().equals(cleanId)) {
+                employees.remove(i);
+                return true;
+            }
         }
-        myBank.findCustomerById("C99");
-
-        System.out.println("\n--- 3. Testing Authentication ---");
-        myBank.authenticate("ahmed123", "1234");
-        myBank.authenticate("ahmed123", "wrongPass");
-        myBank.authenticate("unknownUser", "1234");
+        return false;
     }
 }

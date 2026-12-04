@@ -6,30 +6,38 @@ import java.util.List;
 
 public class Customer extends Person {
     private List<String> accounts;
+    private final List<Account> accountObjects;
     private String status;
     private String registrationDate;
+    private static int accountCounter = 1001;
 
-    public Customer(String personId, String firstName, String lastName,
+    public Customer(String firstName, String lastName,
                     String nationalId, String phone, String email,
                     String username, String password) {
-        super(personId, firstName, lastName, nationalId, phone, email, username, password);
+        super(firstName, lastName, nationalId, phone, email, username, password);
         this.accounts = new ArrayList<>();
+        this.accountObjects = new ArrayList<>();
         this.status = "ACTIVE";
         this.registrationDate = LocalDate.now().toString();
     }
 
-    public Customer(String personId, String firstName, String lastName,
+    public Customer(String firstName, String lastName,
                     String nationalId, String phone, String email,
                     String username, String password,
                     String status, String registrationDate) {
-        super(personId, firstName, lastName, nationalId, phone, email, username, password);
+        super(firstName, lastName, nationalId, phone, email, username, password);
         this.accounts = new ArrayList<>();
+        this.accountObjects = new ArrayList<>();
         setStatus(status);
         setRegistrationDate(registrationDate);
     }
 
     public List<String> getAccounts() {
         return accounts;
+    }
+
+    public List<Account> getAccountObjects() {
+        return accountObjects;
     }
 
     public void setAccounts(List<String> accounts) {
@@ -61,13 +69,68 @@ public class Customer extends Person {
         this.registrationDate = registrationDate.trim();
     }
 
-    public static void main(String[] args) {
-        Customer sampleCustomer = new Customer(
-                "C201", "Test", "User", "29905051234567",
-                "01012345678", "test.user@example.com", "test_user", "Secret123"
-        );
-        System.out.println("Created Customer: " + sampleCustomer.getFullName());
-        System.out.println("Status: " + sampleCustomer.getStatus());
-        System.out.println("Registration Date: " + sampleCustomer.getRegistrationDate());
+    public Account openAccount(String currency, double initialDeposit) {
+        String accNum = "ACC-" + accountCounter;
+        Account newAcc = new Account(accNum, initialDeposit, currency, getPersonId()) {
+            @Override
+            public void withdraw(double amount) {
+                checkActive();
+                if (amount <= 0) {
+                    throw new IllegalArgumentException("Withdrawal amount must be greater than 0.");
+                }
+                if (amount > getBalance()) {
+                    throw new IllegalStateException("Insufficient balance.");
+                }
+                setBalance(getBalance() - amount);
+            }
+        };
+        accountCounter++;
+        accountObjects.add(newAcc);
+        accounts.add(accNum);
+        return newAcc;
+    }
+
+    public Account findAccount(String accountNumber) {
+        if (accountNumber == null) return null;
+        for (Account acc : accountObjects) {
+            if (acc.getAccountNumber().equals(accountNumber.trim())) {
+                return acc;
+            }
+        }
+        return null;
+    }
+
+    public void closeAccount(String accountNumber) {
+        Account acc = findAccount(accountNumber);
+        if (acc == null) {
+            throw new IllegalArgumentException("Account not found.");
+        }
+        acc.close();
+    }
+
+    public double getTotalBalance() {
+        double total = 0;
+        for (Account acc : accountObjects) {
+            if (acc.getStatus() != Account.AccountStatus.CLOSED) {
+                total += acc.getBalance();
+            }
+        }
+        return total;
+    }
+
+    public void deposit(String accountNumber, double amount) {
+        Account acc = findAccount(accountNumber);
+        if (acc == null) {
+            throw new IllegalArgumentException("Account not found.");
+        }
+        acc.deposit(amount);
+    }
+
+    public void withdraw(String accountNumber, double amount) {
+        Account acc = findAccount(accountNumber);
+        if (acc == null) {
+            throw new IllegalArgumentException("Account not found.");
+        }
+        acc.withdraw(amount);
     }
 }

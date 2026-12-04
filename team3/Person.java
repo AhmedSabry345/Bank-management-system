@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Person {
+    private static int personCounter = 100;
+
     private String personId;
     private String firstName;
     private String lastName;
@@ -18,15 +20,15 @@ public abstract class Person {
 
     static {
         REGISTERED_USERS.add(new Customer(
-                "P100", "Demo", "Customer", "29801011234567",
+                "Demo", "Customer", "29801011234567",
                 "01000000001", "demo.customer@example.com", "demo_user", "Pass1234"
         ));
     }
 
-    protected Person(String personId, String firstName, String lastName,
+    protected Person(String firstName, String lastName,
                      String nationalId, String phone, String email,
                      String username, String password) {
-        setPersonId(personId);
+        this.personId = "P-" + personCounter;
         setFirstName(firstName);
         setLastName(lastName);
         setNationalId(nationalId);
@@ -34,6 +36,7 @@ public abstract class Person {
         setEmail(email);
         setUsername(username);
         setPassword(password);
+        personCounter++; // العداد يزيد هنا بس بعد ما كل البيانات تعدي من الـ Validation بنجاح
     }
 
     public static Person getCurrentUser() {
@@ -42,13 +45,6 @@ public abstract class Person {
 
     public String getPersonId() {
         return personId;
-    }
-
-    public void setPersonId(String personId) {
-        if (isBlank(personId)) {
-            throw new IllegalArgumentException("Person ID cannot be empty.");
-        }
-        this.personId = personId.trim();
     }
 
     public String getFirstName() {
@@ -169,6 +165,19 @@ public abstract class Person {
             }
         }
         REGISTERED_USERS.add(this);
+        return true;
+    }
+
+    static boolean registerStaff(Person person) {
+        if (person == null) {
+            return false;
+        }
+        for (Person p : REGISTERED_USERS) {
+            if (p.getUsername().equalsIgnoreCase(person.getUsername())) {
+                return false;
+            }
+        }
+        REGISTERED_USERS.add(person);
         return true;
     }
 
